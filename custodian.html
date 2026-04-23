@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0D1B2A">
+  <title>Tala — Custodian Dashboard</title>
+<!-- FAVICON: Tala star logo as SVG data URI -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230D1B2A'/%3E%3Crect x='15' y='5' width='2' height='22' rx='1' fill='%23C9A84C'/%3E%3Crect x='5' y='15' width='22' height='2' rx='1' fill='%23C9A84C'/%3E%3Ccircle cx='8' cy='8' r='2.5' fill='%23C9A84C'/%3E%3Ccircle cx='24' cy='8' r='2.5' fill='%23C9A84C'/%3E%3Ccircle cx='8' cy='24' r='2.5' fill='%23C9A84C'/%3E%3Ccircle cx='24' cy='24' r='2.5' fill='%23C9A84C'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230D1B2A'/%3E%3Crect x='15' y='5' width='2' height='22' rx='1' fill='%23C9A84C'/%3E%3Crect x='5' y='15' width='22' height='2' rx='1' fill='%23C9A84C'/%3E%3Ccircle cx='8' cy='8' r='2.5' fill='%23C9A84C'/%3E%3Ccircle cx='24' cy='8' r='2.5' fill='%23C9A84C'/%3E%3Ccircle cx='8' cy='24' r='2.5' fill='%23C9A84C'/%3E%3Ccircle cx='24' cy='24' r='2.5' fill='%23C9A84C'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ══ CUSTODIAN DASHBOARD CSS ══ */
+
+[data-theme="dark"] {
+  --navy:#0D1B2A; --navy-mid:#152437; --navy-lite:#1E3350; --navy-card:#19304A;
+  --gold:#C9A84C; --gold-lite:#E8C97A; --gold-dim:rgba(201,168,76,0.15); --gold-dim2:rgba(201,168,76,0.08);
+  --white:#F4F0E8; --muted:#8A9BB0; --border:rgba(201,168,76,0.2); --border-sub:rgba(255,255,255,0.06);
+  --success:#6DBF8A; --warn:#E8A44A; --err:#E07070; --info:#5A9FD4;
+  --bg-dot:rgba(201,168,76,0.22); --body-bg:#0D1B2A; --sidebar-bg:#152437;
+  --topbar-bg:rgba(13,27,42,0.5); --card-bg:#152437; --input-bg:#19304A; --shadow:rgba(0,0,0,0.4);
+  --custodian:#9BBF7E; --custodian-dim:rgba(155,191,126,0.15); --custodian-dim2:rgba(155,191,126,0.08);
+}
+[data-theme="light"] {
+  --navy:#F0EDE4; --navy-mid:#FFFFFF; --navy-lite:#E8E2D6; --navy-card:#F7F4EE;
+  --gold:#A07828; --gold-lite:#C9973C; --gold-dim:rgba(160,120,40,0.1); --gold-dim2:rgba(160,120,40,0.05);
+  --white:#1A1A2E; --muted:#6B7280; --border:rgba(160,120,40,0.25); --border-sub:rgba(0,0,0,0.07);
+  --success:#2E8B57; --warn:#D08030; --err:#C0392B; --info:#2471A3;
+  --bg-dot:rgba(160,120,40,0.12); --body-bg:#F0EDE4; --sidebar-bg:#FFFFFF;
+  --topbar-bg:rgba(240,237,228,0.8); --card-bg:#FFFFFF; --input-bg:#F7F4EE; --shadow:rgba(0,0,0,0.1);
+  --custodian:#5A8A3C; --custodian-dim:rgba(90,138,60,0.12); --custodian-dim2:rgba(90,138,60,0.06);
+}
+:root { --r-sm:8px; --r-md:12px; --r-lg:18px; }
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+.dash-wrap {
+  font-family:'Outfit',sans-serif;
+  background:var(--body-bg);
+  color:var(--white);
+  min-height:100vh;
+  transition:background 0.3s, color 0.3s;
+}
+.dash-wrap::before {
+  content:''; position:fixed; inset:0;
+  background-image:radial-gradient(circle, var(--bg-dot) 1px, transparent 1px);
+  background-size:32px 32px; pointer-events:none; opacity:0.28; z-index:0;
+}
+.dash-wrap::after {
+  content:''; position:fixed; inset:0;
+  background:radial-gradient(ellipse 80% 40% at 50% 0%, rgba(201,168,76,0.06) 0%, transparent 65%);
+  pointer-events:none; z-index:0;
+}
+
+/* ── LAYOUT ── */
+.layout { position:relative; z-index:1; display:grid; grid-template-columns:220px 1fr; min-height:100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background:var(--sidebar-bg); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; padding:1.75rem 0 1.5rem;
+  position:sticky; top:0; height:100vh; overflow-y:auto; transition:background 0.3s;
+}
+.sidebar-logo { display:flex; align-items:center; gap:10px; padding:0 1.4rem; margin-bottom:2rem; }
+.dash-star-mark { width:30px; height:30px; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.dash-star-mark::before, .dash-star-mark::after { content:''; position:absolute; background:var(--gold); border-radius:1px; }
+.dash-star-mark::before { width:2px; height:20px; }
+.dash-star-mark::after { width:20px; height:2px; }
+.dash-star-dot { width:6px; height:6px; background:var(--gold); border-radius:50%; position:absolute; }
+.dash-star-dot:nth-child(1) { top:3px; left:3px; } .dash-star-dot:nth-child(2) { top:3px; right:3px; }
+.dash-star-dot:nth-child(3) { bottom:3px; left:3px; } .dash-star-dot:nth-child(4) { bottom:3px; right:3px; }
+.dash-brand-name { font-family:'Playfair Display',serif; font-size:20px; font-weight:600; color:var(--white); letter-spacing:0.04em; }
+.dash-brand-name span { color:var(--gold); }
+.brand-role-badge {
+  font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+  padding:2px 8px; border-radius:99px; margin-top:3px; display:inline-block;
+}
+.custodian-badge { background:var(--custodian-dim); border:1px solid var(--custodian); color:var(--custodian); }
+
+.nav-label { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:rgba(138,155,176,0.5); padding:0 1.4rem; margin:1.2rem 0 0.5rem; }
+.nav-item {
+  display:flex; align-items:center; gap:10px; padding:0.6rem 1.4rem;
+  font-size:13.5px; font-weight:400; color:var(--muted); cursor:pointer;
+  transition:background 0.12s, color 0.12s; border-left:2px solid transparent; text-decoration:none;
+}
+.nav-item:hover { background:rgba(201,168,76,0.05); color:var(--white); }
+.nav-item.active { background:var(--gold-dim); color:var(--gold); border-left-color:var(--gold); font-weight:500; }
+.nav-icon { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+.nav-count { margin-left:auto; font-size:10px; font-weight:700; background:var(--err); color:#fff; padding:1px 6px; border-radius:99px; }
+
+.sidebar-user { margin-top:auto; padding:1rem 1.4rem 0; border-top:1px solid var(--border-sub); }
+.user-row { display:flex; align-items:center; gap:10px; }
+.user-avatar { width:34px; height:34px; border-radius:50%; background:var(--custodian-dim); border:1.5px solid var(--custodian); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--custodian); flex-shrink:0; }
+.user-name { font-size:13px; font-weight:500; color:var(--white); }
+.user-role { font-size:11px; color:var(--muted); font-weight:300; }
+
+/* ── MAIN ── */
+.main { display:flex; flex-direction:column; min-height:100vh; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.1rem 2rem; border-bottom:1px solid var(--border-sub);
+  background:var(--topbar-bg); backdrop-filter:blur(6px);
+  position:sticky; top:0; z-index:10; transition:background 0.3s;
+}
+.topbar-title { font-family:'Playfair Display',serif; font-size:18px; font-weight:500; color:var(--white); }
+.topbar-right { display:flex; align-items:center; gap:12px; }
+.notif-btn { width:34px; height:34px; border-radius:50%; background:var(--navy-mid); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; transition:border-color 0.15s; }
+.notif-btn:hover { border-color:var(--gold); }
+.notif-btn svg { width:15px; height:15px; fill:none; stroke:var(--muted); stroke-width:1.8; }
+.notif-badge { position:absolute; top:-2px; right:-2px; width:9px; height:9px; background:var(--gold); border-radius:50%; border:2px solid var(--navy); }
+.date-badge { font-size:12px; color:var(--muted); background:var(--navy-mid); border:1px solid var(--border-sub); border-radius:99px; padding:4px 12px; }
+
+/* ── NOTIFICATION DROPDOWN ── */
+.notif-btn-wrap { position:relative; }
+.notif-dropdown { position:absolute; top:44px; right:0; width:320px; background:var(--card-bg); border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:0 12px 32px var(--shadow); z-index:200; display:none; }
+.notif-dropdown.open { display:block; }
+.notif-dropdown-head { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border-sub); }
+.notif-dropdown-title { font-size:13px; font-weight:600; color:var(--white); }
+.notif-count-pill { background:var(--gold); color:var(--navy); font-size:10px; font-weight:700; padding:1px 6px; border-radius:99px; margin-left:5px; }
+.notif-mark-all { font-size:11px; color:var(--gold); cursor:pointer; background:none; border:none; font-family:inherit; }
+.notif-item { display:flex; align-items:flex-start; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border-sub); cursor:pointer; transition:background 0.1s; }
+.notif-item:last-child { border-bottom:none; }
+.notif-item:hover { background:var(--gold-dim2); }
+.notif-item.unread { background:rgba(201,168,76,0.04); }
+.notif-dot { width:7px; height:7px; border-radius:50%; background:var(--gold); flex-shrink:0; margin-top:5px; }
+.notif-dot.read { background:transparent; border:1px solid var(--muted); }
+.notif-text strong { font-size:12.5px; font-weight:500; color:var(--white); display:block; margin-bottom:2px; }
+.notif-text span { font-size:11px; color:var(--muted); }
+.notif-time { font-size:10.5px; color:var(--muted); flex-shrink:0; white-space:nowrap; }
+
+/* ── PAGES ── */
+.page { display:none; }
+.page.active { display:block; }
+.dash-body { padding:1.75rem 2rem 2.5rem; flex:1; }
+
+/* ── TYPOGRAPHY ── */
+.section-hd { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:1.4rem; }
+.section-title { font-family:'Playfair Display',serif; font-size:clamp(20px,2.5vw,26px); font-weight:500; line-height:1.2; }
+.section-title em { font-style:italic; color:var(--gold); }
+.section-sub { font-size:12px; color:var(--muted); font-weight:300; margin-top:3px; }
+.greeting { margin-bottom:1.6rem; }
+.greeting h1 { font-family:'Playfair Display',serif; font-size:clamp(22px,3vw,30px); font-weight:500; line-height:1.2; }
+.greeting h1 em { font-style:italic; color:var(--gold); }
+.greeting p { font-size:13px; color:var(--muted); margin-top:4px; font-weight:300; }
+
+/* ── STAT ROW ── */
+.stat-row { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; margin-bottom:1.5rem; }
+.stat-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--r-md); padding:1rem 1.1rem; transition:background 0.3s; }
+.stat-label { font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.stat-val { font-size:26px; font-weight:600; line-height:1; color:var(--white); }
+.stat-val.gold { color:var(--gold); } .stat-val.green { color:var(--success); } .stat-val.red { color:var(--err); }
+.stat-sub { font-size:11px; color:var(--muted); margin-top:5px; }
+
+/* ── GRIDS ── */
+.main-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:1.25rem; margin-bottom:1.25rem; }
+.bottom-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.25rem; margin-bottom:1.25rem; }
+
+/* ── CARD ── */
+.card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--r-lg); padding:1.25rem 1.4rem; transition:background 0.3s; }
+.card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+.card-title { font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); }
+.card-action { font-size:12px; color:var(--muted); cursor:pointer; transition:color 0.15s; background:none; border:none; font-family:inherit; }
+.card-action:hover { color:var(--gold); }
+
+/* ── PILLS ── */
+.pill { font-size:10px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+.pill.registered { background:rgba(201,168,76,0.15); color:var(--gold); }
+.pill.attended { background:rgba(109,191,138,0.15); color:var(--success); }
+.pill.absent { background:rgba(224,112,112,0.15); color:var(--err); }
+.pill.open { background:rgba(90,159,212,0.15); color:var(--info); }
+.pill.cancelled { background:rgba(138,155,176,0.12); color:var(--muted); }
+.pill.pending { background:rgba(232,164,74,0.15); color:var(--warn); }
+.pill.mandatory { background:rgba(224,112,112,0.15); color:var(--err); }
+
+/* ── BUTTONS ── */
+.btn-primary { font-size:12px; font-weight:600; padding:7px 18px; border-radius:99px; background:var(--gold); color:var(--navy); border:none; cursor:pointer; font-family:inherit; transition:background 0.12s; }
+.btn-primary:hover { background:var(--gold-lite); }
+.btn-outline { font-size:11px; font-weight:600; padding:5px 14px; border-radius:99px; background:none; border:1px solid var(--border); color:var(--muted); cursor:pointer; font-family:inherit; transition:all 0.12s; }
+.btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+.btn-danger { font-size:12px; font-weight:600; padding:7px 18px; border-radius:99px; background:rgba(224,112,112,0.1); color:var(--err); border:1px solid rgba(224,112,112,0.3); cursor:pointer; font-family:inherit; transition:background 0.12s; }
+.btn-danger:hover { background:rgba(224,112,112,0.2); }
+.btn-danger-full { font-size:12px; font-weight:600; padding:7px 18px; border-radius:99px; background:var(--err); color:#fff; border:none; cursor:pointer; font-family:inherit; transition:opacity 0.12s; }
+.btn-danger-full:hover { opacity:0.85; }
+.btn-sm-action { font-size:11px; font-weight:600; padding:4px 10px; border-radius:99px; background:none; border:1px solid var(--border); color:var(--muted); cursor:pointer; font-family:inherit; transition:all 0.12s; white-space:nowrap; }
+.btn-sm-action:hover { border-color:var(--gold); color:var(--gold); }
+.btn-sm-action.danger { border-color:rgba(224,112,112,0.3); color:var(--err); }
+.btn-sm-action.danger:hover { background:rgba(224,112,112,0.1); border-color:var(--err); }
+.btn-sm-action.success { border-color:rgba(109,191,138,0.3); color:var(--success); }
+.btn-sm-action.success:hover { background:rgba(109,191,138,0.1); border-color:var(--success); }
+.btn-sm-pill { font-size:11px; font-weight:600; padding:5px 14px; border-radius:99px; cursor:pointer; font-family:inherit; transition:all 0.12s; }
+
+/* ── SEARCH & FILTER ── */
+.filter-bar { margin-bottom:1.25rem; }
+.search-bar { display:flex; align-items:center; gap:10px; background:var(--input-bg); border:1px solid var(--border); border-radius:var(--r-md); padding:0.6rem 1rem; margin-bottom:0.75rem; transition:border-color 0.15s; }
+.search-bar:focus-within { border-color:var(--gold); }
+.search-bar svg { width:15px; height:15px; fill:none; stroke:var(--muted); stroke-width:1.8; flex-shrink:0; }
+.search-bar input { background:none; border:none; outline:none; font-family:inherit; font-size:13px; color:var(--white); flex:1; }
+.search-bar input::placeholder { color:var(--muted); }
+.filter-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+.filter-tab { font-size:12px; font-weight:500; padding:5px 14px; border-radius:99px; border:1px solid var(--border-sub); color:var(--muted); cursor:pointer; background:none; font-family:inherit; transition:all 0.12s; }
+.filter-tab.active, .filter-tab:hover { background:var(--gold-dim); border-color:var(--gold); color:var(--gold); }
+.tab-count { font-size:10px; font-weight:700; background:var(--err); color:#fff; padding:0px 5px; border-radius:99px; margin-left:3px; }
+
+/* ── FORM ── */
+.form-group { margin-bottom:1rem; }
+.form-label { font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; display:block; }
+.form-input { width:100%; background:var(--input-bg); border:1px solid var(--border); border-radius:var(--r-sm); padding:9px 12px; font-family:inherit; font-size:13px; color:var(--white); outline:none; transition:border-color 0.15s; }
+.form-input:focus { border-color:var(--gold); }
+.form-input::placeholder { color:var(--muted); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.select-wrap { position:relative; }
+.select-wrap::after { content:''; position:absolute; right:12px; top:50%; transform:translateY(-50%); border:5px solid transparent; border-top-color:var(--muted); margin-top:3px; pointer-events:none; }
+.select-wrap .form-input { appearance:none; cursor:pointer; }
+
+/* ── TOGGLE ── */
+.toggle { position:relative; width:42px; height:24px; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-slider { position:absolute; inset:0; background:rgba(138,155,176,0.2); border-radius:99px; cursor:pointer; transition:background 0.2s; border:1px solid var(--border-sub); }
+.toggle-slider::before { content:''; position:absolute; width:18px; height:18px; left:2px; top:2px; background:var(--muted); border-radius:50%; transition:transform 0.2s, background 0.2s; }
+.toggle input:checked + .toggle-slider { background:var(--gold-dim); border-color:var(--gold); }
+.toggle input:checked + .toggle-slider::before { transform:translateX(18px); background:var(--gold); }
+
+/* ── DATA TABLE ── */
+.data-table { width:100%; border-collapse:collapse; }
+.data-table th { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); text-align:left; padding:0.75rem 8px 0.75rem; border-bottom:1px solid var(--border-sub); background:var(--navy-mid); }
+.data-table td { font-size:12.5px; color:var(--white); padding:10px 8px; border-bottom:1px solid var(--border-sub); vertical-align:middle; }
+.data-table tr:last-child td { border-bottom:none; }
+.data-table td.muted { color:var(--muted); }
+.data-table tr:hover td { background:rgba(201,168,76,0.02); }
+
+/* ── ACCOUNT TABLE CELLS ── */
+.user-cell { display:flex; align-items:center; gap:10px; }
+.mini-avatar { width:32px; height:32px; border-radius:50%; background:var(--gold-dim); border:1.5px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--gold); flex-shrink:0; }
+.gold-av { background:var(--gold-dim); border-color:var(--gold); color:var(--gold); }
+.cell-name { font-size:13px; font-weight:500; color:var(--white); }
+.cell-sub { font-size:11px; color:var(--muted); margin-top:1px; }
+.row-actions { display:flex; gap:6px; align-items:center; justify-content:flex-end; }
+.warn-text { color:var(--warn) !important; }
+.perm-tag { font-size:10px; font-weight:600; padding:2px 7px; border-radius:99px; background:var(--custodian-dim); color:var(--custodian); margin-right:3px; display:inline-block; white-space:nowrap; }
+
+/* ── STATUS DOTS ── */
+.status-dot { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:5px; }
+.status-dot.active { background:var(--success); }
+.status-dot.inactive { background:var(--warn); animation:pulse-dot 1.5s infinite; }
+.status-dot.deactivated { background:var(--err); }
+.status-label { font-size:12px; }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── INACTIVE ALERT BAR ── */
+.inactive-alert-bar { display:flex; align-items:center; gap:10px; background:rgba(232,164,74,0.08); border:1px solid rgba(232,164,74,0.3); border-radius:var(--r-sm); padding:10px 14px; font-size:12.5px; color:var(--warn); margin-bottom:0.75rem; }
+.alert-dot { width:7px; height:7px; border-radius:50%; background:var(--warn); flex-shrink:0; }
+.alert-dot.pulse { animation:pulse-dot 1.5s infinite; }
+.inactive-alert-bar strong { font-weight:700; }
+
+/* ── CONCERN MINI (dashboard) ── */
+.concern-mini { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border-sub); cursor:pointer; transition:background 0.1s; border-radius:var(--r-sm); }
+.concern-mini:last-child { border-bottom:none; }
+.concern-mini:hover { background:var(--gold-dim2); padding-left:6px; }
+.concern-mini-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.concern-mini-body { flex:1; min-width:0; }
+.concern-mini-name { font-size:12.5px; font-weight:500; color:var(--white); margin-bottom:2px; }
+.concern-mini-text { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.concern-mini-time { font-size:10.5px; color:rgba(138,155,176,0.5); margin-top:3px; }
+
+/* ── CONCERN CARDS (full page) ── */
+.concern-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; transition:border-color 0.15s; }
+.concern-card:hover { border-color:rgba(201,168,76,0.35); }
+.concern-card-header { display:flex; align-items:center; justify-content:space-between; padding:1rem 1.4rem; border-bottom:1px solid var(--border-sub); gap:10px; }
+.concern-card-body { padding:1rem 1.4rem; }
+.concern-card-label { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+.concern-card-text { font-size:13px; color:var(--white); line-height:1.6; font-weight:300; }
+.concern-card-footer { padding:0.85rem 1.4rem 1rem; border-top:1px solid var(--border-sub); background:rgba(255,255,255,0.01); }
+.concern-card[data-cstatus="resolved"] { opacity:0.6; }
+.concern-card[data-cstatus="in-progress"] { border-color:rgba(232,164,74,0.3); }
+
+/* ── APPROVAL ITEMS ── */
+.approval-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-sub); }
+.approval-item:last-child { border-bottom:none; }
+.approval-avatar { width:36px; height:36px; border-radius:50%; background:var(--gold-dim); border:1.5px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--gold); flex-shrink:0; }
+.approval-info { flex:1; min-width:0; }
+.approval-name { font-size:13px; font-weight:500; color:var(--white); }
+.approval-meta { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* ── QUICK ACTIONS ── */
+.quick-actions-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.quick-action-btn { display:flex; flex-direction:column; align-items:center; gap:8px; padding:1rem; border-radius:var(--r-md); background:var(--input-bg); border:1px solid var(--border); cursor:pointer; font-family:inherit; font-size:12px; font-weight:500; color:var(--muted); transition:all 0.15s; }
+.quick-action-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.quick-action-btn:hover { background:var(--gold-dim); border-color:var(--gold); color:var(--gold); }
+
+/* ── PERMISSIONS PAGE ── */
+.perm-role-block { display:flex; flex-direction:column; gap:0; }
+.perm-role-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.perm-toggle-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border-sub); gap:12px; }
+.perm-toggle-row:last-child { border-bottom:none; }
+.perm-info { flex:1; }
+.perm-name { font-size:13px; font-weight:500; color:var(--white); }
+.perm-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+.override-item { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border-sub); }
+.override-item:last-child { border-bottom:none; }
+
+/* ── ANNOUNCEMENT CARDS ── */
+.ann-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--r-lg); padding:1.25rem 1.4rem; }
+.ann-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px; }
+.ann-card-title { font-size:14px; font-weight:600; color:var(--white); margin-bottom:6px; }
+.ann-card-body { font-size:12.5px; color:var(--muted); line-height:1.6; font-weight:300; }
+.ann-card-footer { display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-sub); flex-wrap:wrap; gap:6px; }
+.ann-badge { font-size:9.5px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; padding:2px 7px; border-radius:99px; margin-right:4px; }
+.ann-badge.urgent { background:rgba(224,112,112,0.15); color:var(--err); }
+.ann-badge.info { background:rgba(90,159,212,0.15); color:var(--info); }
+.ann-badge.general { background:rgba(138,155,176,0.12); color:var(--muted); }
+.ann-badge.system { background:var(--custodian-dim); color:var(--custodian); }
+
+/* ── PROFILE ── */
+.profile-avatar-row { display:flex; align-items:center; gap:16px; margin-bottom:1.25rem; }
+.profile-avatar-wrap { position:relative; flex-shrink:0; }
+.profile-avatar-big { width:70px; height:70px; border-radius:50%; background:var(--custodian-dim); border:2px solid var(--custodian); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:600; color:var(--custodian); overflow:hidden; }
+.avatar-change-btn { position:absolute; bottom:0; right:0; width:22px; height:22px; border-radius:50%; background:var(--gold); border:2px solid var(--card-bg); color:var(--navy); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.12s; }
+.avatar-change-btn:hover { background:var(--gold-lite); }
+.info-row { display:flex; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border-sub); gap:16px; }
+.info-row:last-child { border-bottom:none; }
+.info-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); min-width:110px; padding-top:2px; }
+.info-val { font-size:13px; color:var(--white); flex:1; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border-sub); }
+.setting-row:last-child { border-bottom:none; }
+.setting-label { font-size:13px; font-weight:500; color:var(--white); }
+.setting-sub { font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+/* ── THEME TOGGLE ── */
+.theme-toggle { display:flex; align-items:center; gap:8px; padding:7px 14px; border-radius:99px; background:var(--gold-dim); border:1px solid var(--gold); color:var(--gold); font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:background 0.12s; }
+.theme-toggle:hover { background:rgba(201,168,76,0.25); }
+.theme-toggle svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; }
+
+/* ── NOTICES ── */
+.info-notice { display:flex; align-items:flex-start; gap:8px; background:rgba(90,159,212,0.08); border:1px solid rgba(90,159,212,0.25); border-radius:var(--r-sm); padding:10px 12px; font-size:12.5px; color:var(--info); line-height:1.6; margin-bottom:1rem; }
+.warn-notice { display:flex; align-items:flex-start; gap:8px; background:rgba(232,164,74,0.08); border:1px solid rgba(232,164,74,0.25); border-radius:var(--r-sm); padding:10px 12px; font-size:12.5px; color:var(--warn); line-height:1.6; }
+
+/* ── ATT TABLE ── */
+.att-table { width:100%; border-collapse:collapse; }
+.att-table th { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); text-align:left; padding:0 0 8px; border-bottom:1px solid var(--border-sub); }
+.att-table td { font-size:12.5px; color:var(--white); padding:8px 0; border-bottom:1px solid var(--border-sub); vertical-align:middle; }
+.att-table tr:last-child td { border-bottom:none; }
+.att-table td.muted { color:var(--muted); }
+
+/* ── MODAL ── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:500; align-items:center; justify-content:center; padding:1rem; }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--r-lg); width:100%; max-width:620px; max-height:90vh; overflow-y:auto; position:relative; }
+.modal-box.sm { max-width:480px; }
+.modal-header { padding:1.5rem 1.5rem 1rem; border-bottom:1px solid var(--border-sub); display:flex; align-items:center; justify-content:space-between; }
+.modal-title-text { font-family:'Playfair Display',serif; font-size:20px; font-weight:600; color:var(--white); }
+.modal-close { background:var(--input-bg); border:1px solid var(--border); color:var(--muted); width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.modal-close:hover { border-color:var(--gold); color:var(--white); }
+.modal-body { padding:1.5rem; }
+.modal-footer-row { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:1rem 1.5rem; border-top:1px solid var(--border-sub); }
+
+/* ── DIVIDER ── */
+.divider { height:1px; background:var(--border-sub); margin:12px 0; }
+
+/* ── TOAST ── */
+.toast-wrap { position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%); z-index:999; pointer-events:none; }
+.toast { background:var(--card-bg); border:1px solid var(--border); color:var(--white); font-size:12.5px; padding:0.5rem 1.2rem; border-radius:99px; white-space:nowrap; opacity:0; transform:translateY(8px); transition:opacity 0.22s, transform 0.22s; }
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px) {
+  .layout { grid-template-columns:1fr; }
+  .sidebar { position:static; height:auto; flex-direction:row; align-items:center; padding:0.85rem 1.25rem; border-right:none; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:0.5rem; }
+  .sidebar-logo { margin-bottom:0; }
+  .nav-label, .sidebar-user, .brand-role-badge { display:none; }
+  .nav-item { padding:0.45rem 0.85rem; font-size:12.5px; border-left:none; border-radius:var(--r-sm); }
+}
+@media(max-width:700px) {
+  .stat-row { grid-template-columns:repeat(2,1fr); }
+  .main-grid, .bottom-grid { grid-template-columns:1fr; }
+  .form-row { grid-template-columns:1fr; }
+  .dash-body { padding:1.25rem; }
+  .topbar { padding:0.9rem 1.25rem; }
+  .quick-actions-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+
+</head>
+<body>
+
+<div id="custodian-page" class="dash-wrap">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+  <div class="dash-star-mark">
+    <div class="dash-star-dot"></div><div class="dash-star-dot"></div>
+    <div class="dash-star-dot"></div><div class="dash-star-dot"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;">
+    <span class="dash-brand-name">Ta<span>la</span></span>
+    <span class="brand-role-badge custodian-badge" style="font-size:8px;padding:2px 7px;">Custodian</span>
+  </div>
+</div>
+
+      <span class="nav-label">Overview</span>
+      <a class="nav-item active" data-page="dashboard" href="#">
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <span class="nav-label">Account Management</span>
+      <a class="nav-item" data-page="accounts" href="#">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        User Accounts
+        <span class="nav-count" id="nav-inactive-count">4</span>
+      </a>
+      <a class="nav-item" data-page="permissions" href="#">
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Permissions
+      </a>
+      <a class="nav-item" data-page="add-member" href="#">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        Add Member
+        <span class="nav-count pending-badge" id="nav-pending-count" style="background:var(--warn);">2</span>
+      </a>
+
+      <span class="nav-label">Communication</span>
+      <a class="nav-item" data-page="concerns" href="#">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Escalated Concerns
+        <span class="nav-count" id="nav-concerns-count">3</span>
+      </a>
+      <a class="nav-item" data-page="announcements" href="#">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Announcements
+      </a>
+
+      <span class="nav-label">Account</span>
+      <a class="nav-item" data-page="profile" href="#">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Profile
+      </a>
+
+      <div class="sidebar-user">
+        <div class="user-row">
+          <div class="user-avatar" id="sidebar-avatar">RC</div>
+          <div>
+            <div class="user-name" id="sidebar-name">Ramon Cruz</div>
+            <div class="user-role" id="sidebar-role">Custodian · CCS</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <span class="topbar-title" id="topbar-title">Custodian Dashboard</span>
+        <div class="topbar-right">
+          <span class="date-badge" id="live-date">—</span>
+          <div class="notif-btn-wrap">
+            <div class="notif-btn" id="notif-btn" title="Notifications">
+              <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <div class="notif-badge" id="notif-badge"></div>
+            </div>
+            <div class="notif-dropdown" id="notif-dropdown">
+              <div class="notif-dropdown-head">
+                <span class="notif-dropdown-title">Notifications <span class="notif-count-pill" id="notif-count">3</span></span>
+                <button class="notif-mark-all" onclick="markAllNotif()">Mark all read</button>
+              </div>
+              <div class="notif-item unread" onclick="readNotif(this)" data-id="n0">
+                <div class="notif-dot" id="ndot-n0"></div>
+                <div class="notif-text"><strong>Concern escalated</strong><span>Officer escalated a venue issue from Juan Dela Cruz to you.</span></div>
+                <div class="notif-time">12m ago</div>
+              </div>
+              <div class="notif-item unread" onclick="readNotif(this)" data-id="n1">
+                <div class="notif-dot" id="ndot-n1"></div>
+                <div class="notif-text"><strong>2 accounts inactive</strong><span>Two student accounts have been inactive for 90+ days.</span></div>
+                <div class="notif-time">1h ago</div>
+              </div>
+              <div class="notif-item unread" onclick="readNotif(this)" data-id="n2">
+                <div class="notif-dot" id="ndot-n2"></div>
+                <div class="notif-text"><strong>Add request pending</strong><span>Dean approval needed for 2 new member additions.</span></div>
+                <div class="notif-time">3h ago</div>
+              </div>
+              <div class="notif-item" onclick="readNotif(this)" data-id="n3">
+                <div class="notif-dot read" id="ndot-n3"></div>
+                <div class="notif-text"><strong>Announcement posted</strong><span>Your CCS Day notice went live successfully.</span></div>
+                <div class="notif-time">1d ago</div>
+              </div>
+            </div>
+          </div>
+          <div class="notif-btn" onclick="showLogoutConfirm()" title="Log Out">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: DASHBOARD ══ -->
+      <div class="page active dash-body" id="page-dashboard">
+        <div class="greeting">
+          <h1>Good <em id="tod-greeting">morning</em>, <span id="cust-firstname">Ramon</span>.</h1>
+          <p>Here's your custodian overview for CCS, <span id="greeting-date">April 17, 2026</span>.</p>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-label">Total Accounts</div>
+            <div class="stat-val gold">148</div>
+            <div class="stat-sub">Students &amp; Faculty</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Inactive Accounts</div>
+            <div class="stat-val red" id="dash-inactive">4</div>
+            <div class="stat-sub">Pending deactivation</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending Approvals</div>
+            <div class="stat-val" style="color:var(--warn);">2</div>
+            <div class="stat-sub">Awaiting Dean</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Open Concerns</div>
+            <div class="stat-val red">3</div>
+            <div class="stat-sub">Escalated to you</div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <!-- Inactive Accounts Alert -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Inactive Accounts</span>
+              <button class="card-action" onclick="switchPage('accounts')">Manage all</button>
+            </div>
+            <div class="inactive-alert-bar">
+              <div class="alert-dot pulse"></div>
+              <span>4 accounts have been inactive for <strong>90+ days</strong> and are flagged for review.</span>
+            </div>
+            <table class="att-table" style="margin-top:10px;">
+              <thead><tr><th>Name</th><th>Role</th><th>Last Active</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>Ben Navarro</td><td class="muted">Student</td><td class="muted">Jan 5, 2026</td><td><button class="btn-sm-action danger" onclick="quickDeactivate('Ben Navarro',this)">Deactivate</button></td></tr>
+                <tr><td>Marco Diaz</td><td class="muted">Student</td><td class="muted">Dec 12, 2025</td><td><button class="btn-sm-action danger" onclick="quickDeactivate('Marco Diaz',this)">Deactivate</button></td></tr>
+                <tr><td>Liza Mercado</td><td class="muted">Student</td><td class="muted">Nov 30, 2025</td><td><button class="btn-sm-action danger" onclick="quickDeactivate('Liza Mercado',this)">Deactivate</button></td></tr>
+                <tr><td>Prof. Andres</td><td class="muted">Faculty</td><td class="muted">Oct 18, 2025</td><td><button class="btn-sm-action danger" onclick="quickDeactivate('Prof. Andres',this)">Deactivate</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Recent Escalated Concerns -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Escalated Concerns</span>
+              <button class="card-action" onclick="switchPage('concerns')">View all</button>
+            </div>
+            <div class="concern-mini" onclick="switchPage('concerns')">
+              <div class="concern-mini-dot" style="background:var(--err);"></div>
+              <div class="concern-mini-body">
+                <div class="concern-mini-name">Juan Dela Cruz <span class="pill mandatory" style="font-size:9px;">Venue</span></div>
+                <div class="concern-mini-text">Scanner hardware not working at CCS Amphitheater entrance.</div>
+                <div class="concern-mini-time">Escalated 12m ago by Officer Maria A.</div>
+              </div>
+            </div>
+            <div class="concern-mini" onclick="switchPage('concerns')">
+              <div class="concern-mini-dot" style="background:var(--warn);"></div>
+              <div class="concern-mini-body">
+                <div class="concern-mini-name">Kyla Reyes <span class="pill pending" style="font-size:9px;">Access</span></div>
+                <div class="concern-mini-text">Cannot access CCS Lab 3 for the scheduled seminar.</div>
+                <div class="concern-mini-time">Escalated 2h ago by Officer Maria A.</div>
+              </div>
+            </div>
+            <div class="concern-mini" onclick="switchPage('concerns')">
+              <div class="concern-mini-dot" style="background:var(--info);"></div>
+              <div class="concern-mini-body">
+                <div class="concern-mini-name">Ana Lim <span class="pill open" style="font-size:9px;">Equipment</span></div>
+                <div class="concern-mini-text">Projector in Room 204 is malfunctioning during event.</div>
+                <div class="concern-mini-time">Escalated 5h ago by Officer Maria A.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="bottom-grid">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Pending Dean Approvals</span><button class="card-action" onclick="switchPage('add-member')">Manage</button></div>
+            <div class="approval-item">
+              <div class="approval-avatar">SJ</div>
+              <div class="approval-info">
+                <div class="approval-name">Sofia Jacinto</div>
+                <div class="approval-meta">New Student · BSCS-DS · 2nd Year</div>
+              </div>
+              <span class="pill pending">Awaiting Dean</span>
+            </div>
+            <div class="approval-item">
+              <div class="approval-avatar">MR</div>
+              <div class="approval-info">
+                <div class="approval-name">Prof. Michael Reyes</div>
+                <div class="approval-meta">New Faculty · Computer Science Dept.</div>
+              </div>
+              <span class="pill pending">Awaiting Dean</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Quick Actions</span></div>
+            <div class="quick-actions-grid">
+              <button class="quick-action-btn" onclick="switchPage('accounts')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Manage Accounts</span>
+              </button>
+              <button class="quick-action-btn" onclick="switchPage('permissions')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Permissions</span>
+              </button>
+              <button class="quick-action-btn" onclick="openModal('add-member-modal')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                <span>Add Member</span>
+              </button>
+              <button class="quick-action-btn" onclick="openModal('ann-modal')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Post Announcement</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: USER ACCOUNTS ══ -->
+      <div class="page dash-body" id="page-accounts">
+        <div class="section-hd">
+          <div><h2 class="section-title">User <em>Accounts</em></h2><p class="section-sub">Manage, deactivate, and monitor all registered users.</p></div>
+          <button class="btn-primary" onclick="openModal('add-member-modal')">+ Add Member</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="acc-search" placeholder="Search by name, ID, or email…" oninput="filterAccounts()">
+          </div>
+          <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterAccountTab(this,'all')">All</button>
+            <button class="filter-tab" onclick="filterAccountTab(this,'active')">Active</button>
+            <button class="filter-tab" onclick="filterAccountTab(this,'inactive')">Inactive <span class="tab-count">4</span></button>
+            <button class="filter-tab" onclick="filterAccountTab(this,'deactivated')">Deactivated</button>
+            <button class="filter-tab" onclick="filterAccountTab(this,'student')">Students</button>
+            <button class="filter-tab" onclick="filterAccountTab(this,'faculty')">Faculty</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="data-table" id="accounts-table">
+            <thead><tr><th style="padding-left:1.4rem;">Name</th><th>Role</th><th>ID / Employee</th><th>Last Active</th><th>Status</th><th>Permissions</th><th style="padding-right:1.4rem;"></th></tr></thead>
+            <tbody id="accounts-tbody">
+              <!-- Active Students -->
+              <tr data-role="student" data-status="active" data-name="Rina Santos">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar gold-av">RS</div><div><div class="cell-name">Rina Santos</div><div class="cell-sub">rina.santos@ccs.edu</div></div></div></td>
+                <td><span class="pill registered">Student</span></td><td class="muted">2025-10001</td><td class="muted">Apr 15, 2026</td>
+                <td><span class="status-dot active"></span><span class="status-label">Active</span></td>
+                <td><span class="perm-tag">Dashboard</span><span class="perm-tag">Events</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Rina Santos','student')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Rina Santos',this)">Deactivate</button></div></td>
+              </tr>
+              <tr data-role="student" data-status="active" data-name="Kyla Reyes">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar gold-av">KR</div><div><div class="cell-name">Kyla Reyes</div><div class="cell-sub">kyla.reyes@ccs.edu</div></div></div></td>
+                <td><span class="pill registered">Student</span></td><td class="muted">2025-20001</td><td class="muted">Apr 16, 2026</td>
+                <td><span class="status-dot active"></span><span class="status-label">Active</span></td>
+                <td><span class="perm-tag">Dashboard</span><span class="perm-tag">Events</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Kyla Reyes','student')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Kyla Reyes',this)">Deactivate</button></div></td>
+              </tr>
+              <tr data-role="student" data-status="active" data-name="Leo Cruz">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar gold-av">LC</div><div><div class="cell-name">Leo Cruz</div><div class="cell-sub">leo.cruz@ccs.edu</div></div></div></td>
+                <td><span class="pill registered">Student</span></td><td class="muted">2024-10011</td><td class="muted">Apr 14, 2026</td>
+                <td><span class="status-dot active"></span><span class="status-label">Active</span></td>
+                <td><span class="perm-tag">Dashboard</span><span class="perm-tag">Events</span><span class="perm-tag">Attendance</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Leo Cruz','student')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Leo Cruz',this)">Deactivate</button></div></td>
+              </tr>
+              <!-- Inactive Students -->
+              <tr data-role="student" data-status="inactive" data-name="Ben Navarro">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar" style="opacity:0.5;">BN</div><div><div class="cell-name" style="color:var(--muted);">Ben Navarro</div><div class="cell-sub">ben.navarro@ccs.edu</div></div></div></td>
+                <td><span class="pill registered">Student</span></td><td class="muted">2025-10002</td><td class="muted warn-text">Jan 5, 2026</td>
+                <td><span class="status-dot inactive"></span><span class="status-label warn-text">Inactive 90d+</span></td>
+                <td><span class="perm-tag">Dashboard</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Ben Navarro','student')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Ben Navarro',this)">Deactivate</button></div></td>
+              </tr>
+              <tr data-role="student" data-status="inactive" data-name="Marco Diaz">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar" style="opacity:0.5;">MD</div><div><div class="cell-name" style="color:var(--muted);">Marco Diaz</div><div class="cell-sub">marco.diaz@ccs.edu</div></div></div></td>
+                <td><span class="pill registered">Student</span></td><td class="muted">2025-20002</td><td class="muted warn-text">Dec 12, 2025</td>
+                <td><span class="status-dot inactive"></span><span class="status-label warn-text">Inactive 90d+</span></td>
+                <td><span class="perm-tag">Dashboard</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Marco Diaz','student')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Marco Diaz',this)">Deactivate</button></div></td>
+              </tr>
+              <tr data-role="student" data-status="inactive" data-name="Liza Mercado">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar" style="opacity:0.5;">LM</div><div><div class="cell-name" style="color:var(--muted);">Liza Mercado</div><div class="cell-sub">liza.mercado@ccs.edu</div></div></div></td>
+                <td><span class="pill registered">Student</span></td><td class="muted">2022-66789</td><td class="muted warn-text">Nov 30, 2025</td>
+                <td><span class="status-dot inactive"></span><span class="status-label warn-text">Inactive 90d+</span></td>
+                <td><span class="perm-tag">Dashboard</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Liza Mercado','student')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Liza Mercado',this)">Deactivate</button></div></td>
+              </tr>
+              <!-- Faculty -->
+              <tr data-role="faculty" data-status="active" data-name="Dr. Elena Bautista">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar" style="background:rgba(90,159,212,0.15);border-color:var(--info);color:var(--info);">EB</div><div><div class="cell-name">Dr. Elena Bautista</div><div class="cell-sub">e.bautista@ccs.edu</div></div></div></td>
+                <td><span class="pill open">Faculty</span></td><td class="muted">EMP-2018-004</td><td class="muted">Apr 17, 2026</td>
+                <td><span class="status-dot active"></span><span class="status-label">Active</span></td>
+                <td><span class="perm-tag">Dashboard</span><span class="perm-tag">Grades</span><span class="perm-tag">Attendance</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Dr. Elena Bautista','faculty')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Dr. Elena Bautista',this)">Deactivate</button></div></td>
+              </tr>
+              <tr data-role="faculty" data-status="inactive" data-name="Prof. Andres">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar" style="background:rgba(90,159,212,0.08);border-color:var(--info);color:var(--info);opacity:0.5;">PA</div><div><div class="cell-name" style="color:var(--muted);">Prof. Andres</div><div class="cell-sub">p.andres@ccs.edu</div></div></div></td>
+                <td><span class="pill open">Faculty</span></td><td class="muted">EMP-2015-011</td><td class="muted warn-text">Oct 18, 2025</td>
+                <td><span class="status-dot inactive"></span><span class="status-label warn-text">Inactive 90d+</span></td>
+                <td><span class="perm-tag">Dashboard</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action" onclick="openPermModal('Prof. Andres','faculty')">Permissions</button><button class="btn-sm-action danger" onclick="openDeactivateModal('Prof. Andres',this)">Deactivate</button></div></td>
+              </tr>
+              <!-- Deactivated -->
+              <tr data-role="student" data-status="deactivated" data-name="Dan Villanueva">
+                <td style="padding-left:1.4rem;"><div class="user-cell"><div class="mini-avatar" style="opacity:0.3;filter:grayscale(1);">DV</div><div><div class="cell-name" style="color:var(--muted);text-decoration:line-through;opacity:0.5;">Dan Villanueva</div><div class="cell-sub">dan.villanueva@ccs.edu</div></div></div></td>
+                <td><span class="pill cancelled">Student</span></td><td class="muted">2024-20022</td><td class="muted">Mar 1, 2026</td>
+                <td><span class="status-dot deactivated"></span><span class="status-label" style="color:var(--err);">Deactivated</span></td>
+                <td><span style="font-size:11px;color:var(--muted);">None</span></td>
+                <td style="padding-right:1.4rem;"><div class="row-actions"><button class="btn-sm-action success" onclick="reactivateAccount('Dan Villanueva',this)">Reactivate</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+          <div id="acc-no-results" style="display:none;text-align:center;padding:2.5rem;color:var(--muted);font-size:13px;">No accounts match the current filter.</div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: PERMISSIONS ══ -->
+      <div class="page dash-body" id="page-permissions">
+        <div class="section-hd">
+          <div><h2 class="section-title">Account <em>Permissions</em></h2><p class="section-sub">Enable or disable feature access for roles and individual users.</p></div>
+        </div>
+
+        <div class="main-grid" style="margin-bottom:1.25rem;">
+          <!-- Role-level permissions -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Role Permissions</span><span style="font-size:11px;color:var(--muted);">Applied to all users of that role</span></div>
+            <div class="perm-role-block">
+              <div class="perm-role-header"><span class="pill registered" style="font-size:11px;">Student</span><span style="font-size:11px;color:var(--muted);">Affects 144 accounts</span></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Dashboard Access</div><div class="perm-sub">View personal dashboard, schedule, attendance</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'student','dashboard')"><span class="toggle-slider"></span></label></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Event Registration</div><div class="perm-sub">Register and unregister for events</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'student','events')"><span class="toggle-slider"></span></label></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Attendance Records</div><div class="perm-sub">View personal attendance history</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'student','attendance')"><span class="toggle-slider"></span></label></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Submit Concerns</div><div class="perm-sub">File concerns to officers</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'student','concerns')"><span class="toggle-slider"></span></label></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">QR Check-in</div><div class="perm-sub">Use QR code for event check-in</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'student','qr')"><span class="toggle-slider"></span></label></div>
+            </div>
+            <div class="divider"></div>
+            <div class="perm-role-block">
+              <div class="perm-role-header"><span class="pill open" style="font-size:11px;">Faculty</span><span style="font-size:11px;color:var(--muted);">Affects 4 accounts</span></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Dashboard Access</div><div class="perm-sub">View faculty dashboard and schedule</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'faculty','dashboard')"><span class="toggle-slider"></span></label></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Grade Management</div><div class="perm-sub">Upload and edit student grades</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'faculty','grades')"><span class="toggle-slider"></span></label></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Attendance Override</div><div class="perm-sub">Manually mark student attendance</div></div><label class="toggle"><input type="checkbox" onchange="saveRolePerm(this,'faculty','att-override')"><span class="toggle-slider"></span></label></div>
+              <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">View Class Roster</div><div class="perm-sub">Access full student lists per subject</div></div><label class="toggle"><input type="checkbox" checked onchange="saveRolePerm(this,'faculty','roster')"><span class="toggle-slider"></span></label></div>
+            </div>
+          </div>
+
+          <!-- Individual overrides -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Individual Overrides</span><span style="font-size:11px;color:var(--muted);">Per-user exceptions to role defaults</span></div>
+            <div class="search-bar" style="margin-bottom:1rem;">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Search user to override…">
+            </div>
+            <div class="override-item">
+              <div class="mini-avatar gold-av" style="width:28px;height:28px;font-size:10px;flex-shrink:0;">LC</div>
+              <div style="flex:1;min-width:0;">
+                <div class="cell-name">Leo Cruz <span class="pill attended" style="font-size:9px;">+Attendance</span></div>
+                <div class="cell-sub">Extra: Attendance admin access granted</div>
+              </div>
+              <button class="btn-sm-action danger" onclick="removeOverride(this,'Leo Cruz')">Remove</button>
+            </div>
+            <div class="override-item">
+              <div class="mini-avatar" style="width:28px;height:28px;font-size:10px;flex-shrink:0;background:rgba(224,112,112,0.1);border-color:var(--err);color:var(--err);">BN</div>
+              <div style="flex:1;min-width:0;">
+                <div class="cell-name">Ben Navarro <span class="pill absent" style="font-size:9px;">−Events</span></div>
+                <div class="cell-sub">Restricted: Event registration suspended</div>
+              </div>
+              <button class="btn-sm-action danger" onclick="removeOverride(this,'Ben Navarro')">Remove</button>
+            </div>
+            <button class="btn-outline" style="width:100%;margin-top:1rem;padding:8px;" onclick="openPermModal('','')">+ Add Override</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: ADD MEMBER ══ -->
+      <div class="page dash-body" id="page-add-member">
+        <div class="section-hd">
+          <div><h2 class="section-title">Add <em>Member</em></h2><p class="section-sub">Submit new faculty or student accounts. Dean approval required before activation.</p></div>
+        </div>
+
+        <div class="main-grid">
+          <div class="card">
+            <div class="card-head"><span class="card-title">New Member Form</span></div>
+            <div class="info-notice">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              All new accounts require Dean's approval before the user can log in. You will be notified once approved.
+            </div>
+            <div class="form-group">
+              <label class="form-label">Account Type *</label>
+              <div class="select-wrap">
+                <select class="form-input" id="new-type" onchange="toggleMemberFields()">
+                  <option value="">Select type…</option>
+                  <option value="student">Student</option>
+                  <option value="faculty">Faculty</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input class="form-input" type="text" id="new-fname" placeholder="First name">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input class="form-input" type="text" id="new-lname" placeholder="Last name">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Middle Name</label>
+              <input class="form-input" type="text" id="new-mname" placeholder="Middle name (optional)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input class="form-input" type="email" id="new-email" placeholder="institutional@ccs.edu">
+            </div>
+            <div id="student-fields">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Student ID No.</label>
+                  <input class="form-input" type="text" id="new-studno" placeholder="e.g. 2026-10001">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Year Level</label>
+                  <div class="select-wrap">
+                    <select class="form-input" id="new-year">
+                      <option value="">Select year…</option>
+                      <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Course</label>
+                <div class="select-wrap">
+                  <select class="form-input" id="new-course">
+                    <option value="">Select course…</option>
+                    <option>BSCS-DS</option><option>BSIT-GD</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="faculty-fields" style="display:none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Employee ID</label>
+                  <input class="form-input" type="text" id="new-empid" placeholder="e.g. EMP-2026-001">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Department</label>
+                  <div class="select-wrap">
+                    <select class="form-input" id="new-dept">
+                      <option value="">Select dept…</option>
+                      <option>Computer Science</option><option>Information Technology</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Designation</label>
+                <input class="form-input" type="text" id="new-designation" placeholder="e.g. Assistant Professor II">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reason / Notes</label>
+              <textarea class="form-input" id="new-notes" rows="3" placeholder="Brief reason for adding this account…" style="resize:vertical;min-height:70px;"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:0.5rem;">
+              <button class="btn-outline" onclick="clearMemberForm()">Clear</button>
+              <button class="btn-primary" onclick="submitMemberRequest()">Submit for Dean Approval</button>
+            </div>
+          </div>
+
+          <!-- Pending approvals list -->
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="card">
+              <div class="card-head"><span class="card-title">Pending Dean Approval</span></div>
+              <div class="approval-item" id="pend-sofia">
+                <div class="approval-avatar">SJ</div>
+                <div class="approval-info">
+                  <div class="approval-name">Sofia Jacinto</div>
+                  <div class="approval-meta">Student · BSCS-DS · 2nd Year</div>
+                  <div class="approval-meta">Submitted Apr 15 by you</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+                  <span class="pill pending">Awaiting Dean</span>
+                  <button class="btn-sm-action danger" onclick="cancelPendingRequest('pend-sofia','Sofia Jacinto')">Cancel</button>
+                </div>
+              </div>
+              <div class="approval-item" id="pend-michael">
+                <div class="approval-avatar">MR</div>
+                <div class="approval-info">
+                  <div class="approval-name">Prof. Michael Reyes</div>
+                  <div class="approval-meta">Faculty · Computer Science Dept.</div>
+                  <div class="approval-meta">Submitted Apr 16 by you</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+                  <span class="pill pending">Awaiting Dean</span>
+                  <button class="btn-sm-action danger" onclick="cancelPendingRequest('pend-michael','Prof. Michael Reyes')">Cancel</button>
+                </div>
+              </div>
+              <div id="no-pending-msg" style="display:none;text-align:center;padding:1.5rem;color:var(--muted);font-size:13px;">No pending requests.</div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">Recently Approved</span></div>
+              <div class="approval-item">
+                <div class="approval-avatar" style="background:rgba(109,191,138,0.15);border-color:var(--success);color:var(--success);">RS</div>
+                <div class="approval-info">
+                  <div class="approval-name">Rina Santos</div>
+                  <div class="approval-meta">Student · BSCS-DS · 1st Year</div>
+                </div>
+                <span class="pill attended">Approved</span>
+              </div>
+              <div class="approval-item">
+                <div class="approval-avatar" style="background:rgba(109,191,138,0.15);border-color:var(--success);color:var(--success);">EB</div>
+                <div class="approval-info">
+                  <div class="approval-name">Dr. Elena Bautista</div>
+                  <div class="approval-meta">Faculty · CS Dept.</div>
+                </div>
+                <span class="pill attended">Approved</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: ESCALATED CONCERNS ══ -->
+      <div class="page dash-body" id="page-concerns">
+        <div class="section-hd">
+          <div><h2 class="section-title">Escalated <em>Concerns</em></h2><p class="section-sub">Student concerns forwarded by officers for venue, access, and equipment issues.</p></div>
+        </div>
+
+        <div class="filter-tabs" style="margin-bottom:1.25rem;">
+          <button class="filter-tab active" onclick="filterConcernTab(this,'all')">All <span class="tab-count">3</span></button>
+          <button class="filter-tab" onclick="filterConcernTab(this,'open')">Open</button>
+          <button class="filter-tab" onclick="filterConcernTab(this,'in-progress')">In Progress</button>
+          <button class="filter-tab" onclick="filterConcernTab(this,'resolved')">Resolved</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1rem;" id="concerns-list">
+
+          <div class="concern-card" data-cstatus="open">
+            <div class="concern-card-header">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                <div class="mini-avatar gold-av" style="width:34px;height:34px;">JD</div>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--white);">Juan Dela Cruz <span class="pill mandatory" style="font-size:9px;margin-left:4px;">Venue / Hardware</span></div>
+                  <div style="font-size:11px;color:var(--muted);">Student · BSCS-DS · 4th Year · 2021-12345</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span class="pill open">Open</span>
+                <span style="font-size:11px;color:var(--muted);">Escalated 12m ago</span>
+              </div>
+            </div>
+            <div class="concern-card-body">
+              <div class="concern-card-label">Concern</div>
+              <div class="concern-card-text">The QR scanner hardware at the CCS Amphitheater entrance is not functioning. Students are unable to check in digitally and are being redirected to a manual logbook, causing long queues and delays for the CCS Day General Assembly.</div>
+              <div class="concern-card-label" style="margin-top:10px;">Escalated by Officer</div>
+              <div class="concern-card-text" style="color:var(--muted);">Officer Maria Andres → Custodian · Reason: Venue/logistics issue (scanner hardware)</div>
+            </div>
+            <div class="concern-card-footer">
+              <div style="flex:1;">
+                <textarea class="form-input" rows="2" placeholder="Type your response or action taken…" style="resize:none;font-size:12px;" id="resp-jd"></textarea>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
+                <button class="btn-outline btn-sm-pill" onclick="markConcernInProgress(this)">Mark In Progress</button>
+                <button class="btn-primary btn-sm-pill" onclick="resolveConcern(this,'Juan Dela Cruz','resp-jd')">Resolve &amp; Respond</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="concern-card" data-cstatus="open">
+            <div class="concern-card-header">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                <div class="mini-avatar gold-av" style="width:34px;height:34px;">KR</div>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--white);">Kyla Reyes <span class="pill pending" style="font-size:9px;margin-left:4px;">Access</span></div>
+                  <div style="font-size:11px;color:var(--muted);">Student · BSIT-GD · 1st Year · 2025-20001</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span class="pill open">Open</span>
+                <span style="font-size:11px;color:var(--muted);">Escalated 2h ago</span>
+              </div>
+            </div>
+            <div class="concern-card-body">
+              <div class="concern-card-label">Concern</div>
+              <div class="concern-card-text">Cannot access CCS Lab 3 for the AI Seminar scheduled today at 3 PM. The room appears locked and the designated faculty key holder is unavailable.</div>
+              <div class="concern-card-label" style="margin-top:10px;">Escalated by Officer</div>
+              <div class="concern-card-text" style="color:var(--muted);">Officer Maria Andres → Custodian · Reason: Venue/logistics issue (room access)</div>
+            </div>
+            <div class="concern-card-footer">
+              <div style="flex:1;">
+                <textarea class="form-input" rows="2" placeholder="Type your response or action taken…" style="resize:none;font-size:12px;" id="resp-kr"></textarea>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
+                <button class="btn-outline btn-sm-pill" onclick="markConcernInProgress(this)">Mark In Progress</button>
+                <button class="btn-primary btn-sm-pill" onclick="resolveConcern(this,'Kyla Reyes','resp-kr')">Resolve &amp; Respond</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="concern-card" data-cstatus="open">
+            <div class="concern-card-header">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                <div class="mini-avatar gold-av" style="width:34px;height:34px;">AL</div>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--white);">Ana Lim <span class="pill open" style="font-size:9px;margin-left:4px;">Equipment</span></div>
+                  <div style="font-size:11px;color:var(--muted);">Student · BSIT-GD · 3rd Year · 2022-11223</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span class="pill open">Open</span>
+                <span style="font-size:11px;color:var(--muted);">Escalated 5h ago</span>
+              </div>
+            </div>
+            <div class="concern-card-body">
+              <div class="concern-card-label">Concern</div>
+              <div class="concern-card-text">The projector in Room 204 is not displaying correctly — image is distorted and flickering. This is disrupting the ongoing Photography Contest presentation event.</div>
+              <div class="concern-card-label" style="margin-top:10px;">Escalated by Officer</div>
+              <div class="concern-card-text" style="color:var(--muted);">Officer Maria Andres → Custodian · Reason: Equipment malfunction</div>
+            </div>
+            <div class="concern-card-footer">
+              <div style="flex:1;">
+                <textarea class="form-input" rows="2" placeholder="Type your response or action taken…" style="resize:none;font-size:12px;" id="resp-al"></textarea>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
+                <button class="btn-outline btn-sm-pill" onclick="markConcernInProgress(this)">Mark In Progress</button>
+                <button class="btn-primary btn-sm-pill" onclick="resolveConcern(this,'Ana Lim','resp-al')">Resolve &amp; Respond</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: ANNOUNCEMENTS ══ -->
+      <div class="page dash-body" id="page-announcements">
+        <div class="section-hd">
+          <div><h2 class="section-title">Post <em>Announcements</em></h2><p class="section-sub">Broadcast notices to students and faculty across CCS.</p></div>
+          <button class="btn-primary" onclick="openModal('ann-modal')">+ New Announcement</button>
+        </div>
+
+        <div class="main-grid">
+          <div style="display:flex;flex-direction:column;gap:1rem;" id="ann-list">
+            <div class="ann-card">
+              <div class="ann-card-head">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="ann-badge urgent">Urgent</span>
+                  <span class="ann-badge info" style="margin-left:0;">System</span>
+                </div>
+                <span style="font-size:11px;color:var(--muted);">Apr 17, 2026 · 8:00 AM</span>
+              </div>
+              <div class="ann-card-title">Scheduled System Maintenance — April 18</div>
+              <div class="ann-card-body">Tala will be undergoing maintenance on April 18, 2026 from 12:00 AM to 4:00 AM. During this period, all dashboard features will be temporarily unavailable. Please complete any pending registrations before midnight.</div>
+              <div class="ann-card-footer">
+                <span style="font-size:11px;color:var(--muted);">Posted by Custodian · Ramon Cruz</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-sm-action" onclick="editAnn(this)">Edit</button>
+                  <button class="btn-sm-action danger" onclick="deleteAnn(this)">Delete</button>
+                </div>
+              </div>
+            </div>
+            <div class="ann-card">
+              <div class="ann-card-head">
+                <span class="ann-badge general">General</span>
+                <span style="font-size:11px;color:var(--muted);">Apr 15, 2026 · 10:30 AM</span>
+              </div>
+              <div class="ann-card-title">CCS Day — Reminder for All Students</div>
+              <div class="ann-card-body">CCS Day General Assembly is on April 7. All students must ensure their QR pass is accessible via the Tala app. Manual check-in will only be accommodated for technical failures confirmed by the custodian on duty.</div>
+              <div class="ann-card-footer">
+                <span style="font-size:11px;color:var(--muted);">Posted by Custodian · Ramon Cruz</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-sm-action" onclick="editAnn(this)">Edit</button>
+                  <button class="btn-sm-action danger" onclick="deleteAnn(this)">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick post panel -->
+          <div class="card" style="align-self:start;">
+            <div class="card-head"><span class="card-title">Quick Post</span></div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <div class="select-wrap">
+                <select class="form-input" id="quick-cat">
+                  <option value="general">General</option>
+                  <option value="urgent">Urgent</option>
+                  <option value="info">Info</option>
+                  <option value="system">System</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Title</label>
+              <input class="form-input" type="text" id="quick-title" placeholder="Announcement title…">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message</label>
+              <textarea class="form-input" id="quick-body" rows="4" placeholder="Write your announcement here…" style="resize:vertical;min-height:90px;"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Visible To</label>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--white);cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--gold);"> Students</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--white);cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--gold);"> Faculty</label>
+              </div>
+            </div>
+            <button class="btn-primary" style="width:100%;margin-top:0.5rem;" onclick="quickPostAnn()">Post Announcement</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: PROFILE ══ -->
+      <div class="page dash-body" id="page-profile">
+        <div class="section-hd">
+          <div><h2 class="section-title">My <em>Profile</em></h2><p class="section-sub">View and edit your custodian account details.</p></div>
+        </div>
+        <div class="main-grid">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Profile Information</span><button class="card-action" id="profile-edit-toggle" onclick="toggleProfileEdit()">Edit Profile</button></div>
+
+            <div class="profile-avatar-row">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar-big" id="profile-avatar-big">RC</div>
+                <button class="avatar-change-btn" onclick="document.getElementById('avatar-file').click()">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </button>
+                <input type="file" id="avatar-file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this)">
+              </div>
+              <div>
+                <div style="font-size:18px;font-weight:600;color:var(--white);" id="profile-fullname">Ramon Cruz</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px;" id="profile-sub-role">Custodian · College of Computer Studies</div>
+                <div style="margin-top:8px;"><span class="pill registered">Custodian</span></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div id="profile-view-mode">
+              <div class="info-row"><span class="info-label">Full Name</span><span class="info-val" id="pv-name">Ramon Cruz</span></div>
+              <div class="info-row"><span class="info-label">Employee ID</span><span class="info-val" id="pv-id">EMP-2020-007</span></div>
+              <div class="info-row"><span class="info-label">Email</span><span class="info-val" id="pv-email">r.cruz@ccs.edu</span></div>
+              <div class="info-row"><span class="info-label">Role</span><span class="info-val" id="pv-type">Custodian</span></div>
+              <div class="info-row"><span class="info-label">Department</span><span class="info-val">College of Computer Studies</span></div>
+              <div class="info-row"><span class="info-label">Username</span><span class="info-val" id="pv-username">ramon.custodian</span></div>
+            </div>
+
+            <div id="profile-edit-mode" style="display:none;">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" id="edit-fname" value="Ramon"></div>
+                <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" id="edit-lname" value="Cruz"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Middle Name</label><input class="form-input" type="text" id="edit-mname" value=""></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="edit-email" value="r.cruz@ccs.edu"></div>
+              <div class="form-group"><label class="form-label">Display Username</label><input class="form-input" type="text" id="edit-username" value="ramon.custodian"></div>
+              <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:0.5rem;">
+                <button class="btn-outline" onclick="cancelProfileEdit()">Cancel</button>
+                <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="card">
+              <div class="card-head"><span class="card-title">Security</span></div>
+              <div class="setting-row">
+                <div><div class="setting-label">Password</div><div class="setting-sub">Last changed 3 months ago</div></div>
+                <button class="btn-outline" onclick="openModal('pw-modal')">Change</button>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Email Address</div><div class="setting-sub" id="current-email-display">r.cruz@ccs.edu</div></div>
+                <button class="btn-outline" onclick="openModal('email-modal')">Change</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">Appearance</span></div>
+              <div class="setting-row">
+                <div><div class="setting-label" id="theme-label">Dark Mode</div><div class="setting-sub">Toggle interface theme</div></div>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                  <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+                  <span id="theme-btn-label">Light Mode</span>
+                </button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">Danger Zone</span></div>
+              <div class="setting-row">
+                <div><div class="setting-label" style="color:var(--err);">Log Out</div><div class="setting-sub">End your current session</div></div>
+                <button class="btn-danger" onclick="showLogoutConfirm()">Log Out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /custodian-page -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- DEACTIVATE CONFIRM -->
+<div class="modal-overlay" id="deactivate-modal">
+  <div class="modal-box sm">
+    <div class="modal-header">
+      <div class="modal-title-text">Deactivate Account</div>
+      <button class="modal-close" onclick="closeModal('deactivate-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:1rem;">You are about to deactivate: <strong id="deactivate-name" style="color:var(--white);"></strong></p>
+      <div class="warn-notice">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        This user will lose all access to Tala immediately. You can reactivate them later from the Accounts page.
+      </div>
+      <div class="form-group" style="margin-top:1rem;">
+        <label class="form-label">Reason for Deactivation</label>
+        <div class="select-wrap">
+          <select class="form-input" id="deactivate-reason">
+            <option value="inactive">Prolonged Inactivity (90+ days)</option>
+            <option value="graduated">Student Graduated / Transferred</option>
+            <option value="resigned">Faculty Resigned / Retired</option>
+            <option value="violation">Policy Violation</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Additional Notes</label>
+        <textarea class="form-input" id="deactivate-notes" rows="2" placeholder="Optional notes…" style="resize:none;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer-row">
+      <button class="btn-outline" onclick="closeModal('deactivate-modal')">Cancel</button>
+      <button class="btn-danger-full" onclick="confirmDeactivate()">Deactivate Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERMISSIONS MODAL -->
+<div class="modal-overlay" id="perm-modal">
+  <div class="modal-box sm">
+    <div class="modal-header">
+      <div class="modal-title-text">Edit Permissions</div>
+      <button class="modal-close" onclick="closeModal('perm-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;">Editing permissions for: <strong id="perm-user-name" style="color:var(--white);"></strong></p>
+      <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Dashboard Access</div><div class="perm-sub">View personal dashboard and schedule</div></div><label class="toggle"><input type="checkbox" id="pm-dashboard" checked><span class="toggle-slider"></span></label></div>
+      <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Event Registration</div><div class="perm-sub">Register for events via Tala</div></div><label class="toggle"><input type="checkbox" id="pm-events" checked><span class="toggle-slider"></span></label></div>
+      <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Attendance Records</div><div class="perm-sub">View personal attendance history</div></div><label class="toggle"><input type="checkbox" id="pm-attendance" checked><span class="toggle-slider"></span></label></div>
+      <div class="perm-toggle-row"><div class="perm-info"><div class="perm-name">Submit Concerns</div><div class="perm-sub">File concerns to officers</div></div><label class="toggle"><input type="checkbox" id="pm-concerns" checked><span class="toggle-slider"></span></label></div>
+      <div class="perm-toggle-row" id="pm-grades-row" style="display:none;"><div class="perm-info"><div class="perm-name">Grade Management</div><div class="perm-sub">Upload and manage grades (Faculty only)</div></div><label class="toggle"><input type="checkbox" id="pm-grades"><span class="toggle-slider"></span></label></div>
+      <div class="perm-toggle-row" id="pm-qr-row"><div class="perm-info"><div class="perm-name">QR Check-in</div><div class="perm-sub">Use QR code for event check-in</div></div><label class="toggle"><input type="checkbox" id="pm-qr" checked><span class="toggle-slider"></span></label></div>
+    </div>
+    <div class="modal-footer-row">
+      <button class="btn-outline" onclick="closeModal('perm-modal')">Cancel</button>
+      <button class="btn-primary" onclick="savePermissions()">Save Permissions</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MEMBER MODAL (quick) -->
+<div class="modal-overlay" id="add-member-modal">
+  <div class="modal-box sm">
+    <div class="modal-header">
+      <div class="modal-title-text">Add New Member</div>
+      <button class="modal-close" onclick="closeModal('add-member-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-notice" style="margin-bottom:1rem;">Requires Dean's approval before account activation.</div>
+      <div class="form-group"><label class="form-label">Type</label>
+        <div class="select-wrap"><select class="form-input" id="modal-new-type"><option value="student">Student</option><option value="faculty">Faculty</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" type="text" id="modal-new-fname" placeholder="First name"></div>
+        <div class="form-group"><label class="form-label">Last Name *</label><input class="form-input" type="text" id="modal-new-lname" placeholder="Last name"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" type="email" id="modal-new-email" placeholder="institutional@ccs.edu"></div>
+    </div>
+    <div class="modal-footer-row">
+      <button class="btn-outline" onclick="closeModal('add-member-modal')">Cancel</button>
+      <button class="btn-primary" onclick="quickAddMember()">Submit for Approval</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENT MODAL -->
+<div class="modal-overlay" id="ann-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title-text">Post Announcement</div>
+      <button class="modal-close" onclick="closeModal('ann-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <div class="select-wrap">
+            <select class="form-input" id="ann-cat">
+              <option value="general">General</option>
+              <option value="urgent">Urgent</option>
+              <option value="info">Info</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Visible To</label>
+          <div style="display:flex;gap:12px;margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--white);cursor:pointer;"><input type="checkbox" id="ann-to-students" checked style="accent-color:var(--gold);"> Students</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--white);cursor:pointer;"><input type="checkbox" id="ann-to-faculty" checked style="accent-color:var(--gold);"> Faculty</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Title *</label>
+        <input class="form-input" type="text" id="ann-title" placeholder="Announcement title…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message *</label>
+        <textarea class="form-input" id="ann-body" rows="5" placeholder="Write your full announcement here…" style="resize:vertical;min-height:100px;"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Pin This Announcement</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--white);cursor:pointer;margin-top:6px;"><input type="checkbox" id="ann-pin" style="accent-color:var(--gold);"> Pin to top of announcement board</label>
+      </div>
+    </div>
+    <div class="modal-footer-row">
+      <button class="btn-outline" onclick="closeModal('ann-modal')">Cancel</button>
+      <button class="btn-primary" onclick="postAnnouncement()">Post Announcement</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-overlay" id="pw-modal">
+  <div class="modal-box sm">
+    <div class="modal-header">
+      <div class="modal-title-text">Change Password</div>
+      <button class="modal-close" onclick="closeModal('pw-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Current Password</label><input class="form-input" type="password" id="pw-current" placeholder="Enter current password"></div>
+      <div class="form-group"><label class="form-label">New Password</label><input class="form-input" type="password" id="pw-new" placeholder="Enter new password"></div>
+      <div class="form-group"><label class="form-label">Confirm New Password</label><input class="form-input" type="password" id="pw-confirm" placeholder="Repeat new password"></div>
+    </div>
+    <div class="modal-footer-row">
+      <button class="btn-outline" onclick="closeModal('pw-modal')">Cancel</button>
+      <button class="btn-primary" onclick="savePassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE EMAIL MODAL -->
+<div class="modal-overlay" id="email-modal">
+  <div class="modal-box sm">
+    <div class="modal-header">
+      <div class="modal-title-text">Change Email</div>
+      <button class="modal-close" onclick="closeModal('email-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Current Email</label><input class="form-input" type="email" id="email-current" placeholder="Current email address"></div>
+      <div class="form-group"><label class="form-label">New Email</label><input class="form-input" type="email" id="email-new" placeholder="New email address"></div>
+      <div class="form-group"><label class="form-label">Confirm New Email</label><input class="form-input" type="email" id="email-confirm" placeholder="Repeat new email"></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:4px;">A verification link will be sent to your new email.</p>
+    </div>
+    <div class="modal-footer-row">
+      <button class="btn-outline" onclick="closeModal('email-modal')">Cancel</button>
+      <button class="btn-primary" onclick="saveEmail()">Send Verification</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
+<div class="modal-overlay" id="logout-modal">
+  <div class="modal-box sm">
+    <div class="modal-header">
+      <div class="modal-title-text">Log Out</div>
+      <button class="modal-close" onclick="closeModal('logout-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--muted);">Are you sure you want to log out of the Custodian Portal?</p>
+    </div>
+    <div class="modal-footer-row">
+      <button class="btn-outline" onclick="closeModal('logout-modal')">Cancel</button>
+      <button class="btn-danger-full" onclick="doLogout()">Log Out</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<script>
+// Check if someone is actually logged in
+const currentUser = JSON.parse(localStorage.getItem('tala_current_user') || 'null');
+if (!currentUser) {
+  // Nobody logged in — send back to login
+  window.location.href = 'index.html';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('sidebar-name').textContent = currentUser.fname + ' ' + currentUser.lname;
+  document.getElementById('sidebar-role').textContent = currentUser.type + ' · ' + (currentUser.empid || 'N/A');
+  document.getElementById('sidebar-avatar').textContent = (currentUser.fname?.[0] || '') + (currentUser.lname?.[0] || '');
+});
+/* ══ CUSTODIAN DASHBOARD JS ══ */
+
+/* ── PAGE SWITCHING ── */
+const PAGE_TITLES = {
+  dashboard: 'Custodian Dashboard',
+  accounts: 'User Accounts',
+  permissions: 'Account Permissions',
+  'add-member': 'Add Member',
+  concerns: 'Escalated Concerns',
+  announcements: 'Announcements',
+  profile: 'My Profile',
+};
+
+function switchPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  const navEl = document.querySelector(`[data-page="${id}"]`);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[id] || 'Custodian Dashboard';
+  document.getElementById('notif-dropdown').classList.remove('open');
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', e => { e.preventDefault(); switchPage(item.dataset.page); });
+});
+
+/* ── MODAL HELPERS ── */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+/* ── TOAST ── */
+let toastTimer = null;
+function showToast(msg, dur = 2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+/* ── LIVE DATE & GREETING ── */
+const now = new Date();
+const hour = now.getHours();
+document.getElementById('tod-greeting').textContent = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+const dateStr = now.toLocaleDateString('en-PH', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+document.getElementById('live-date').textContent = dateStr;
+document.getElementById('greeting-date').textContent = now.toLocaleDateString('en-PH', { month:'long', day:'numeric', year:'numeric' });
+
+/* ── NOTIFICATIONS ── */
+let unreadCount = 3;
+document.getElementById('notif-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('notif-dropdown').classList.toggle('open');
+});
+document.addEventListener('click', () => document.getElementById('notif-dropdown').classList.remove('open'));
+document.getElementById('notif-dropdown').addEventListener('click', e => e.stopPropagation());
+
+function readNotif(item) {
+  if (item.classList.contains('unread')) {
+    item.classList.remove('unread');
+    const dot = document.getElementById('ndot-' + item.dataset.id);
+    if (dot) { dot.className = 'notif-dot read'; }
+    unreadCount = Math.max(0, unreadCount - 1);
+    updateNotifBadge();
+  }
+}
+function markAllNotif() {
+  document.querySelectorAll('.notif-item.unread').forEach(i => readNotif(i));
+  showToast('All notifications marked as read.');
+}
+function updateNotifBadge() {
+  const badge = document.getElementById('notif-badge');
+  const countEl = document.getElementById('notif-count');
+  if (unreadCount === 0) {
+    badge.style.display = 'none';
+    if (countEl) countEl.style.display = 'none';
+  } else {
+    badge.style.display = 'block';
+    if (countEl) { countEl.style.display = 'inline'; countEl.textContent = unreadCount; }
+  }
+}
+
+/* ── ACCOUNT MANAGEMENT ── */
+let currentDeactivateTarget = null;
+let currentDeactivateRow = null;
+
+function openDeactivateModal(name, rowBtn) {
+  currentDeactivateTarget = name;
+  currentDeactivateRow = rowBtn ? rowBtn.closest('tr') : null;
+  document.getElementById('deactivate-name').textContent = name;
+  openModal('deactivate-modal');
+}
+
+function confirmDeactivate() {
+  if (!currentDeactivateTarget) return;
+  closeModal('deactivate-modal');
+
+  if (currentDeactivateRow) {
+    const tr = currentDeactivateRow;
+    tr.dataset.status = 'deactivated';
+    const statusDot = tr.querySelector('.status-dot');
+    const statusLabel = tr.querySelector('.status-label');
+    if (statusDot) { statusDot.className = 'status-dot deactivated'; }
+    if (statusLabel) { statusLabel.textContent = 'Deactivated'; statusLabel.style.color = 'var(--err)'; }
+    // Replace action buttons
+    const rowActions = tr.querySelector('.row-actions');
+    if (rowActions) {
+      rowActions.innerHTML = `<button class="btn-sm-action success" onclick="reactivateAccount('${currentDeactivateTarget}',this)">Reactivate</button>`;
+    }
+    // Dim the name cell
+    const nameCell = tr.querySelector('.cell-name');
+    if (nameCell) { nameCell.style.color = 'var(--muted)'; nameCell.style.textDecoration = 'line-through'; nameCell.style.opacity = '0.5'; }
+  }
+
+  // Update dashboard count
+  const inactiveEl = document.getElementById('dash-inactive');
+  if (inactiveEl) {
+    const curr = parseInt(inactiveEl.textContent) || 0;
+    if (curr > 0) inactiveEl.textContent = curr - 1;
+  }
+  // Update nav count
+  const navCount = document.getElementById('nav-inactive-count');
+  if (navCount) {
+    const curr = parseInt(navCount.textContent) || 0;
+    if (curr > 0) navCount.textContent = curr - 1;
+  }
+
+  showToast(`✓ ${currentDeactivateTarget}'s account has been deactivated.`);
+  currentDeactivateTarget = null;
+  currentDeactivateRow = null;
+}
+
+function quickDeactivate(name, btn) {
+  const row = btn ? btn.closest('tr') : null;
+  openDeactivateModal(name, row);
+}
+
+function reactivateAccount(name, btn) {
+  const tr = btn ? btn.closest('tr') : null;
+  if (tr) {
+    tr.dataset.status = 'active';
+    const statusDot = tr.querySelector('.status-dot');
+    const statusLabel = tr.querySelector('.status-label');
+    if (statusDot) { statusDot.className = 'status-dot active'; }
+    if (statusLabel) { statusLabel.textContent = 'Active'; statusLabel.style.color = ''; }
+    const nameCell = tr.querySelector('.cell-name');
+    if (nameCell) { nameCell.style.color = ''; nameCell.style.textDecoration = ''; nameCell.style.opacity = ''; }
+    const rowActions = tr.querySelector('.row-actions');
+    if (rowActions) {
+      rowActions.innerHTML = `
+        <button class="btn-sm-action" onclick="openPermModal('${name}','student')">Permissions</button>
+        <button class="btn-sm-action danger" onclick="openDeactivateModal('${name}',this)">Deactivate</button>`;
+    }
+  }
+  showToast(`✓ ${name}'s account has been reactivated.`);
+}
+
+/* ── ACCOUNT FILTER ── */
+let currentAccountFilter = 'all';
+
+function filterAccountTab(btn, type) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  currentAccountFilter = type;
+  filterAccounts();
+}
+
+function filterAccounts() {
+  const search = (document.getElementById('acc-search').value || '').toLowerCase();
+  const rows = document.querySelectorAll('#accounts-tbody tr');
+  let visible = 0;
+  rows.forEach(tr => {
+    const name = (tr.dataset.name || '').toLowerCase();
+    const role = tr.dataset.role || '';
+    const status = tr.dataset.status || '';
+    const matchSearch = !search || name.includes(search) || tr.textContent.toLowerCase().includes(search);
+    const matchFilter =
+      currentAccountFilter === 'all' ||
+      currentAccountFilter === status ||
+      currentAccountFilter === role;
+    const show = matchSearch && matchFilter;
+    tr.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('acc-no-results').style.display = visible === 0 ? 'block' : 'none';
+}
+
+/* ── PERMISSIONS ── */
+function openPermModal(name, role) {
+  document.getElementById('perm-user-name').textContent = name || 'New Override';
+  const gradesRow = document.getElementById('pm-grades-row');
+  if (gradesRow) gradesRow.style.display = role === 'faculty' ? 'flex' : 'none';
+  openModal('perm-modal');
+}
+
+function savePermissions() {
+  closeModal('perm-modal');
+  showToast('✓ Permissions saved successfully.');
+}
+
+function saveRolePerm(cb, role, perm) {
+  const state = cb.checked ? 'enabled' : 'disabled';
+  showToast(`✓ ${role} · ${perm} permission ${state}.`);
+}
+
+function removeOverride(btn, name) {
+  const item = btn.closest('.override-item');
+  if (item) {
+    item.style.opacity = '0';
+    item.style.transition = 'opacity 0.2s';
+    setTimeout(() => item.remove(), 200);
+  }
+  showToast(`Override removed for ${name}.`);
+}
+
+/* ── ADD MEMBER ── */
+function toggleMemberFields() {
+  const type = document.getElementById('new-type').value;
+  document.getElementById('student-fields').style.display = type === 'student' ? 'block' : 'none';
+  document.getElementById('faculty-fields').style.display = type === 'faculty' ? 'block' : 'none';
+}
+
+function clearMemberForm() {
+  ['new-type','new-fname','new-lname','new-mname','new-email','new-studno','new-year','new-course','new-empid','new-dept','new-designation','new-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  toggleMemberFields();
+}
+
+function submitMemberRequest() {
+  const fname = document.getElementById('new-fname').value.trim();
+  const lname = document.getElementById('new-lname').value.trim();
+  const email = document.getElementById('new-email').value.trim();
+  const type = document.getElementById('new-type').value;
+  if (!fname || !lname || !email || !type) {
+    showToast('Please fill in all required fields.'); return;
+  }
+  const name = `${fname} ${lname}`;
+  const initials = (fname[0] + lname[0]).toUpperCase();
+  // Add to pending list
+  const container = document.querySelector('#page-add-member .card');
+  const noMsg = document.getElementById('no-pending-msg');
+  if (noMsg) noMsg.style.display = 'none';
+
+  const id = 'pend-' + fname.toLowerCase().replace(/\s/g,'');
+  const roleLabel = type === 'student' ? 'Student' : 'Faculty';
+  const metaInfo = type === 'student'
+    ? `${document.getElementById('new-course').value || 'Student'} · ${document.getElementById('new-year').value || ''}`
+    : `${document.getElementById('new-dept').value || 'Faculty'} · ${document.getElementById('new-designation').value || ''}`;
+
+  // Insert in the "Pending" card
+  const pendingCard = document.querySelector('#page-add-member .card:nth-child(1)');
+  const pendingList = pendingCard ? pendingCard.querySelector('.card-head').nextElementSibling : null;
+  const newItem = document.createElement('div');
+  newItem.className = 'approval-item';
+  newItem.id = id;
+  newItem.innerHTML = `
+    <div class="approval-avatar">${initials}</div>
+    <div class="approval-info">
+      <div class="approval-name">${name}</div>
+      <div class="approval-meta">${roleLabel} · ${metaInfo}</div>
+      <div class="approval-meta">Submitted just now by you</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+      <span class="pill pending">Awaiting Dean</span>
+      <button class="btn-sm-action danger" onclick="cancelPendingRequest('${id}','${name}')">Cancel</button>
+    </div>`;
+  if (pendingList) pendingList.insertAdjacentElement('afterend', newItem);
+
+  // Update nav count
+  const navCount = document.getElementById('nav-pending-count');
+  if (navCount) navCount.textContent = parseInt(navCount.textContent || 0) + 1;
+
+  showToast(`✓ Request for ${name} submitted. Awaiting Dean approval.`, 3500);
+  clearMemberForm();
+}
+
+function cancelPendingRequest(id, name) {
+  const item = document.getElementById(id);
+  if (item) {
+    item.style.opacity = '0';
+    item.style.transition = 'opacity 0.2s';
+    setTimeout(() => {
+      item.remove();
+      const navCount = document.getElementById('nav-pending-count');
+      if (navCount) {
+        const v = Math.max(0, parseInt(navCount.textContent || 0) - 1);
+        navCount.textContent = v;
+      }
+    }, 200);
+  }
+  showToast(`Request for ${name} has been cancelled.`);
+}
+
+function quickAddMember() {
+  const fname = document.getElementById('modal-new-fname').value.trim();
+  const lname = document.getElementById('modal-new-lname').value.trim();
+  const email = document.getElementById('modal-new-email').value.trim();
+  if (!fname || !lname || !email) { showToast('Please fill in all required fields.'); return; }
+  closeModal('add-member-modal');
+  showToast(`✓ ${fname} ${lname} submitted for Dean approval.`, 3000);
+  document.getElementById('modal-new-fname').value = '';
+  document.getElementById('modal-new-lname').value = '';
+  document.getElementById('modal-new-email').value = '';
+}
+
+/* ── CONCERNS ── */
+let concernFilterActive = 'all';
+
+function filterConcernTab(btn, type) {
+  document.querySelectorAll('#page-concerns .filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  concernFilterActive = type;
+  document.querySelectorAll('.concern-card').forEach(card => {
+    const status = card.dataset.cstatus || 'open';
+    card.style.display = (type === 'all' || type === status) ? '' : 'none';
+  });
+}
+
+function markConcernInProgress(btn) {
+  const card = btn.closest('.concern-card');
+  card.dataset.cstatus = 'in-progress';
+  const statusPill = card.querySelector('.concern-card-header .pill');
+  if (statusPill) { statusPill.className = 'pill pending'; statusPill.textContent = 'In Progress'; }
+  btn.disabled = true;
+  btn.textContent = '✔ In Progress';
+  btn.style.opacity = '0.5';
+  showToast('Concern marked as in progress.');
+}
+
+function resolveConcern(btn, studentName, textareaId) {
+  const ta = document.getElementById(textareaId);
+  const msg = ta ? ta.value.trim() : '';
+  if (!msg) { showToast('Please write a response before resolving.'); if (ta) ta.focus(); return; }
+  const card = btn.closest('.concern-card');
+  card.dataset.cstatus = 'resolved';
+  const statusPill = card.querySelector('.concern-card-header .pill');
+  if (statusPill) { statusPill.className = 'pill attended'; statusPill.textContent = 'Resolved'; }
+  // Disable the footer
+  const footer = card.querySelector('.concern-card-footer');
+  if (footer) {
+    footer.innerHTML = `<div style="display:flex;align-items:center;gap:8px;padding:2px 0;width:100%;"><span style="font-size:11px;color:var(--success);">✔ Resolved &amp; response sent to ${studentName}</span></div>`;
+  }
+  // Update open count
+  const navCount = document.getElementById('nav-concerns-count');
+  if (navCount) {
+    const v = Math.max(0, parseInt(navCount.textContent || 0) - 1);
+    navCount.textContent = v;
+  }
+  showToast(`✓ Response sent to ${studentName}. Concern resolved.`, 3000);
+}
+
+/* ── ANNOUNCEMENTS ── */
+function postAnnouncement() {
+  const title = document.getElementById('ann-title').value.trim();
+  const body = document.getElementById('ann-body').value.trim();
+  const cat = document.getElementById('ann-cat').value;
+  if (!title || !body) { showToast('Please fill in the title and message.'); return; }
+  closeModal('ann-modal');
+
+  const list = document.getElementById('ann-list');
+  const dateLabel = new Date().toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' }) +
+    ' · ' + new Date().toLocaleTimeString('en-PH', { hour:'2-digit', minute:'2-digit' });
+  const catLabel = cat.charAt(0).toUpperCase() + cat.slice(1);
+
+  const card = document.createElement('div');
+  card.className = 'ann-card';
+  card.style.animation = 'fadeInDown 0.3s ease';
+  card.innerHTML = `
+    <div class="ann-card-head">
+      <span class="ann-badge ${cat}">${catLabel}</span>
+      <span style="font-size:11px;color:var(--muted);">${dateLabel}</span>
+    </div>
+    <div class="ann-card-title">${title}</div>
+    <div class="ann-card-body">${body}</div>
+    <div class="ann-card-footer">
+      <span style="font-size:11px;color:var(--muted);">Posted by Custodian · Ramon Cruz</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm-action" onclick="editAnn(this)">Edit</button>
+        <button class="btn-sm-action danger" onclick="deleteAnn(this)">Delete</button>
+      </div>
+    </div>`;
+  list.insertBefore(card, list.firstChild);
+
+  document.getElementById('ann-title').value = '';
+  document.getElementById('ann-body').value = '';
+  showToast('✓ Announcement posted successfully.');
+}
+
+function quickPostAnn() {
+  const title = document.getElementById('quick-title').value.trim();
+  const body = document.getElementById('quick-body').value.trim();
+  const cat = document.getElementById('quick-cat').value;
+  if (!title || !body) { showToast('Please fill in the title and message.'); return; }
+
+  const list = document.getElementById('ann-list');
+  const dateLabel = new Date().toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' }) +
+    ' · ' + new Date().toLocaleTimeString('en-PH', { hour:'2-digit', minute:'2-digit' });
+  const catLabel = cat.charAt(0).toUpperCase() + cat.slice(1);
+
+  const card = document.createElement('div');
+  card.className = 'ann-card';
+  card.innerHTML = `
+    <div class="ann-card-head">
+      <span class="ann-badge ${cat}">${catLabel}</span>
+      <span style="font-size:11px;color:var(--muted);">${dateLabel}</span>
+    </div>
+    <div class="ann-card-title">${title}</div>
+    <div class="ann-card-body">${body}</div>
+    <div class="ann-card-footer">
+      <span style="font-size:11px;color:var(--muted);">Posted by Custodian · Ramon Cruz</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm-action" onclick="editAnn(this)">Edit</button>
+        <button class="btn-sm-action danger" onclick="deleteAnn(this)">Delete</button>
+      </div>
+    </div>`;
+  list.insertBefore(card, list.firstChild);
+  document.getElementById('quick-title').value = '';
+  document.getElementById('quick-body').value = '';
+  showToast('✓ Announcement posted.');
+}
+
+function editAnn(btn) {
+  const card = btn.closest('.ann-card');
+  const titleEl = card.querySelector('.ann-card-title');
+  const bodyEl = card.querySelector('.ann-card-body');
+  const footer = card.querySelector('.ann-card-footer');
+
+  const origTitle = titleEl.textContent;
+  const origBody = bodyEl.textContent;
+
+  titleEl.innerHTML = `<input class="form-input" value="${origTitle.replace(/"/g,'&quot;')}" style="margin-bottom:8px;">`;
+  bodyEl.innerHTML = `<textarea class="form-input" rows="4" style="resize:vertical;">${origBody}</textarea>`;
+  footer.innerHTML = `
+    <span style="font-size:11px;color:var(--muted);">Editing…</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-outline" onclick="cancelEditAnn(this,'${origTitle.replace(/'/g,"\\'")}','${origBody.replace(/'/g,"\\'").replace(/\n/g,'\\n')}')">Cancel</button>
+      <button class="btn-primary" onclick="saveEditAnn(this)" style="padding:4px 14px;font-size:11px;">Save</button>
+    </div>`;
+}
+
+function saveEditAnn(btn) {
+  const card = btn.closest('.ann-card');
+  const input = card.querySelector('.ann-card-title input');
+  const ta = card.querySelector('.ann-card-body textarea');
+  const newTitle = input ? input.value.trim() : '';
+  const newBody = ta ? ta.value.trim() : '';
+  if (!newTitle || !newBody) { showToast('Title and message cannot be empty.'); return; }
+  card.querySelector('.ann-card-title').textContent = newTitle;
+  card.querySelector('.ann-card-body').textContent = newBody;
+  const footer = card.querySelector('.ann-card-footer');
+  footer.innerHTML = `
+    <span style="font-size:11px;color:var(--muted);">Posted by Custodian · Ramon Cruz</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-sm-action" onclick="editAnn(this)">Edit</button>
+      <button class="btn-sm-action danger" onclick="deleteAnn(this)">Delete</button>
+    </div>`;
+  showToast('✓ Announcement updated.');
+}
+
+function cancelEditAnn(btn, origTitle, origBody) {
+  const card = btn.closest('.ann-card');
+  card.querySelector('.ann-card-title').textContent = origTitle;
+  card.querySelector('.ann-card-body').textContent = origBody.replace(/\\n/g, '\n');
+  const footer = card.querySelector('.ann-card-footer');
+  footer.innerHTML = `
+    <span style="font-size:11px;color:var(--muted);">Posted by Custodian · Ramon Cruz</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-sm-action" onclick="editAnn(this)">Edit</button>
+      <button class="btn-sm-action danger" onclick="deleteAnn(this)">Delete</button>
+    </div>`;
+}
+
+function deleteAnn(btn) {
+  const card = btn.closest('.ann-card');
+  card.style.opacity = '0';
+  card.style.transition = 'opacity 0.2s';
+  setTimeout(() => card.remove(), 220);
+  showToast('Announcement deleted.');
+}
+
+/* ── PROFILE ── */
+function toggleProfileEdit() {
+  const viewMode = document.getElementById('profile-view-mode');
+  const editMode = document.getElementById('profile-edit-mode');
+  const toggleBtn = document.getElementById('profile-edit-toggle');
+  const isEditing = editMode.style.display !== 'none';
+  viewMode.style.display = isEditing ? 'block' : 'none';
+  editMode.style.display = isEditing ? 'none' : 'block';
+  toggleBtn.textContent = isEditing ? 'Edit Profile' : 'Cancel';
+}
+
+function cancelProfileEdit() {
+  document.getElementById('profile-view-mode').style.display = 'block';
+  document.getElementById('profile-edit-mode').style.display = 'none';
+  document.getElementById('profile-edit-toggle').textContent = 'Edit Profile';
+}
+
+function saveProfile() {
+  const fname = document.getElementById('edit-fname').value.trim();
+  const lname = document.getElementById('edit-lname').value.trim();
+  const mname = document.getElementById('edit-mname').value.trim();
+  const email = document.getElementById('edit-email').value.trim();
+  const username = document.getElementById('edit-username').value.trim();
+  if (!fname || !lname) { showToast('First and last name are required.'); return; }
+
+  const mi = mname ? mname.charAt(0).toUpperCase() + '.' : '';
+  const displayName = [fname, mi, lname].filter(Boolean).join(' ');
+  const fullName = [fname, mname, lname].filter(Boolean).join(' ');
+  const initials = (fname[0] + lname[0]).toUpperCase();
+
+  document.getElementById('pv-name').textContent = fullName;
+  document.getElementById('pv-email').textContent = email;
+  document.getElementById('pv-username').textContent = username;
+  document.getElementById('profile-fullname').textContent = fullName;
+  document.getElementById('profile-avatar-big').textContent = initials;
+  document.getElementById('sidebar-name').textContent = displayName;
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('current-email-display').textContent = email;
+
+  cancelProfileEdit();
+  showToast('✓ Profile updated successfully.');
+}
+
+function handleAvatarUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const avatarEl = document.getElementById('profile-avatar-big');
+    avatarEl.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    showToast('✓ Profile photo updated!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function savePassword() {
+  const curr = document.getElementById('pw-current').value;
+  const newP = document.getElementById('pw-new').value;
+  const conf = document.getElementById('pw-confirm').value;
+  if (!curr || !newP || !conf) { showToast('Please fill in all password fields.'); return; }
+  if (newP !== conf) { showToast('New passwords do not match.'); return; }
+  if (newP.length < 8) { showToast('Password must be at least 8 characters.'); return; }
+  closeModal('pw-modal');
+  document.getElementById('pw-current').value = '';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-confirm').value = '';
+  showToast('✓ Password updated successfully.');
+}
+
+function saveEmail() {
+  const newEmail = document.getElementById('email-new').value.trim();
+  const confirm = document.getElementById('email-confirm').value.trim();
+  if (!newEmail || !confirm) { showToast('Please fill in all email fields.'); return; }
+  if (newEmail !== confirm) { showToast('Email addresses do not match.'); return; }
+  closeModal('email-modal');
+  document.getElementById('pv-email').textContent = newEmail;
+  document.getElementById('current-email-display').textContent = newEmail;
+  document.getElementById('email-current').value = '';
+  document.getElementById('email-new').value = '';
+  document.getElementById('email-confirm').value = '';
+  showToast('✓ Verification sent. Check your new email.');
+}
+
+/* ── THEME ── */
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  const label = document.getElementById('theme-label');
+  const btnLabel = document.getElementById('theme-btn-label');
+  const icon = document.getElementById('theme-icon');
+  if (isDark) {
+    if (label) label.textContent = 'Light Mode';
+    if (btnLabel) btnLabel.textContent = 'Dark Mode';
+    if (icon) icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  } else {
+    if (label) label.textContent = 'Dark Mode';
+    if (btnLabel) btnLabel.textContent = 'Light Mode';
+    if (icon) icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>';
+  }
+  showToast(isDark ? 'Switched to light mode.' : 'Switched to dark mode.');
+}
+
+/* ── LOGOUT ── */
+function showLogoutConfirm() { openModal('logout-modal'); }
+function doLogout() {
+  closeModal('logout-modal');
+  localStorage.removeItem('tala_current_user');
+  window.location.href = 'index.html'; 
+}
+
+/* ── FADE ANIMATION ── */
+const style = document.createElement('style');
+style.textContent = `@keyframes fadeInDown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}`;
+document.head.appendChild(style);
+
+/* ── AUTO-LOAD ON PAGE START ── */
+(function() {
+const user = JSON.parse(localStorage.getItem('tala_current_user') || 'null');
+if (!user || user.type !== 'admin' || user.adminRole !== 'custodian') {
+    window.location.href = 'index.html';
+    return;
+  }
+  if (user) {
+    const fname = user.fname || 'Ramon';
+    const lname = user.lname || 'Cruz';
+    const initials = ((fname[0] || '') + (lname[0] || '')).toUpperCase();
+    const displayName = [fname, user.mname ? user.mname[0] + '.' : '', lname].filter(Boolean).join(' ');
+    document.getElementById('sidebar-name').textContent = displayName;
+    document.getElementById('sidebar-avatar').textContent = initials;
+    document.getElementById('profile-avatar-big').textContent = initials;
+    document.getElementById('profile-fullname').textContent = [fname, user.mname, lname].filter(Boolean).join(' ');
+    if (user.email) {
+      document.getElementById('pv-email').textContent = user.email;
+      document.getElementById('current-email-display').textContent = user.email;
+    }
+    const greetEl = document.getElementById('cust-firstname');
+if (greetEl) greetEl.textContent = fname;
+  }
+})();
+
+</script> 
+</body>
+</html>
